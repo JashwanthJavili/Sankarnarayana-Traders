@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SankarnarayanaTraders.Mobile.Pages.InventoryPage"
+             Title="Inventory Management"
+             BackgroundColor="#F5F5F5">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+            <!-- Header -->
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Grid.Column="0"
+                       Text="Inventory Management"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       TextColor="#1E3A8A"
+                       VerticalOptions="Center" />
+                <Button Grid.Column="1"
+                        Text="Logout"
+                        Command="{Binding LogoutCommand}"
+                        BackgroundColor="#EF4444"
+                        TextColor="White"
+                        CornerRadius="8"
+                        Padding="10,5"
+                        FontSize="14" />
+            </Grid>
+
+            <!-- Summary Section -->
+            <Border StrokeThickness="0"
+                    BackgroundColor="White"
+                    Padding="15"
+                    StrokeShape="RoundRectangle 10"
+                    Margin="0,0,0,10">
+                <Grid ColumnDefinitions="*,*">
+                    <VerticalStackLayout Grid.Column="0" Spacing="5">
+                        <Label Text="Total Items"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="#333333" />
+                        <Label Text="{Binding TotalItems}"
+                               FontSize="24"
+                               TextColor="#1E3A8A" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" Spacing="5">
+                        <Label Text="Total Stock Value"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="#333333" />
+                        <Label Text="{Binding TotalStockValue, StringFormat='₹{0:F2}'}"
+                               FontSize="24"
+                               TextColor="#1E3A8A" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Add New Item Section -->
+            <Border StrokeThickness="0"
+                    BackgroundColor="White"
+                    Padding="15"
+                    StrokeShape="RoundRectangle 10"
+                    Margin="0,0,0,10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Add New Item"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="#1E3A8A" />
+                    <Picker Title="Select Category"
+                            ItemsSource="{Binding Categories}"
+                            ItemDisplayBinding="{Binding Name}"
+                            SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
+                            Margin="0,0,0,5" />
+                    <Entry Placeholder="Item Name"
+                           Text="{Binding ItemName}"
+                           PlaceholderColor="#666666"
+                           TextColor="#333333"
+                           BackgroundColor="#F5F5F5"
+                           Margin="0,0,0,5" />
+                    <Entry Placeholder="Price"
+                           Text="{Binding ItemPrice}"
+                           Keyboard="Numeric"
+                           PlaceholderColor="#666666"
+                           TextColor="#333333"
+                           BackgroundColor="#F5F5F5"
+                           Margin="0,0,0,5" />
+                    <Entry Placeholder="Quantity in Stock"
+                           Text="{Binding ItemQuantity}"
+                           Keyboard="Numeric"
+                           PlaceholderColor="#666666"
+                           TextColor="#333333"
+                           BackgroundColor="#F5F5F5"
+                           Margin="0,0,0,10" />
+                    <Button Text="Add Item"
+                            Command="{Binding AddItemCommand}"
+                            BackgroundColor="#1E3A8A"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            CornerRadius="8"
+                            Padding="10"
+                            WidthRequest="200"
+                            HorizontalOptions="Center"
+                            Margin="0,0,0,5" />
+                    <Label Text="{Binding AddItemErrorMessage}"
+                           TextColor="#EF4444"
+                           FontSize="14"
+                           IsVisible="{Binding IsAddItemErrorVisible}"
+                           HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Filter by Category -->
+            <Grid ColumnDefinitions="Auto,*">
+                <Label Grid.Column="0"
+                       Text="Filter by Category:"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       TextColor="#1E3A8A"
+                       VerticalOptions="Center"
+                       Margin="0,0,10,0" />
+                <Picker Grid.Column="1"
+                        Title="All Categories"
+                        ItemsSource="{Binding Categories}"
+                        ItemDisplayBinding="{Binding Name}"
+                        SelectedItem="{Binding FilterCategory, Mode=TwoWay}"
+                        SelectedIndexChanged="OnFilterCategoryChanged"
+                        WidthRequest="200" />
+            </Grid>
+
+            <!-- Item List Section -->
+            <Label Text="Inventory Items"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   TextColor="#1E3A8A"
+                   Margin="0,0,0,10" />
+            <CollectionView ItemsSource="{Binding Items}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border StrokeThickness="0"
+                                BackgroundColor="White"
+                                Padding="15"
+                                StrokeShape="RoundRectangle 10"
+                                Margin="0,0,0,10">
+                            <Grid ColumnDefinitions="*,Auto,Auto">
+                                <VerticalStackLayout Grid.Column="0" Spacing="5">
+                                    <Label Text="{Binding ItemName}"
+                                           FontAttributes="Bold"
+                                           FontSize="16"
+                                           TextColor="#333333" />
+                                    <Label Text="{Binding CategoryName, StringFormat='Category: {0}'}"
+                                           FontSize="14"
+                                           TextColor="#666666" />
+                                    <Label Text="{Binding Price, StringFormat='Price: ₹{0:F2}'}"
+                                           FontSize="14"
+                                           TextColor="#666666" />
+                                    <Label Text="{Binding QuantityInStock, StringFormat='Stock: {0}'}"
+                                           FontSize="14"
+                                           TextColor="#666666" />
+                                </VerticalStackLayout>
+                                <Button Grid.Column="1"
+                                        Text="Edit"
+                                        Command="{Binding BindingContext.EditItemCommand, Source={RelativeSource AncestorType={x:Type ContentPage}}}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="#1E3A8A"
+                                        TextColor="White"
+                                        CornerRadius="8"
+                                        Padding="10,5"
+                                        FontSize="14"
+                                        VerticalOptions="Center"
+                                        Margin="0,0,5,0" />
+                                <Button Grid.Column="2"
+                                        Text="Delete"
+                                        Command="{Binding BindingContext.DeleteItemCommand, Source={RelativeSource AncestorType={x:Type ContentPage}}}"
+                                        CommandParameter="{Binding Id}"
+                                        BackgroundColor="#EF4444"
+                                        TextColor="White"
+                                        CornerRadius="8"
+                                        Padding="10,5"
+                                        FontSize="14"
+                                        VerticalOptions="Center" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- Edit Item Form -->
+            <Border StrokeThickness="0"
+                    BackgroundColor="White"
+                    Padding="15"
+                    StrokeShape="RoundRectangle 10"
+                    IsVisible="{Binding IsEditItemVisible}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Edit Item"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="#1E3A8A" />
+                    <Label Text="{Binding EditItemName, StringFormat='Item: {0}'}"
+                           FontSize="16"
+                           TextColor="#333333" />
+                    <Entry Placeholder="Price"
+                           Text="{Binding EditItemPrice}"
+                           Keyboard="Numeric"
+                           PlaceholderColor="#666666"
+                           TextColor="#333333"
+                           BackgroundColor="#F5F5F5"
+                           Margin="0,0,0,5" />
+                    <Entry Placeholder="Quantity in Stock"
+                           Text="{Binding EditItemQuantity}"
+                           Keyboard="Numeric"
+                           PlaceholderColor="#666666"
+                           TextColor="#333333"
+                           BackgroundColor="#F5F5F5"
+                           Margin="0,0,0,10" />
+                    <Grid ColumnDefinitions="*,*"
+                          ColumnSpacing="10">
+                        <Button Grid.Column="0"
+                                Text="Update"
+                                Command="{Binding UpdateItemCommand}"
+                                BackgroundColor="#1E3A8A"
+                                TextColor="White"
+                                CornerRadius="8"
+                                Padding="10"
+                                FontAttributes="Bold" />
+                        <Button Grid.Column="1"
+                                Text="Cancel"
+                                Command="{Binding CancelEditCommand}"
+                                BackgroundColor="#E5E7EB"
+                                TextColor="#333333"
+                                CornerRadius="8"
+                                Padding="10"
+                                FontAttributes="Bold" />
+                    </Grid>
+                    <Label Text="{Binding EditItemErrorMessage}"
+                           TextColor="#EF4444"
+                           FontSize="14"
+                           HorizontalOptions="Center"
+                           IsVisible="{Binding IsEditItemErrorVisible}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding ErrorMessage}"
+                   TextColor="#EF4444"
+                   FontSize="14"
+                   HorizontalOptions="Center"
+                   IsVisible="{Binding IsErrorVisible}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

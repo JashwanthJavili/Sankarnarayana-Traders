@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:pages="clr-namespace:SankarnarayanaTraders.Mobile.Pages"
+       x:Class="SankarnarayanaTraders.Mobile.AppShell">
+    <ShellContent Route="LoginPage"
+                  ContentTemplate="{DataTemplate pages:LoginPage}" />
+    <ShellContent Route="OwnerDashboardPage"
+                  ContentTemplate="{DataTemplate pages:OwnerDashboardPage}" />
+    <ShellContent Route="InventoryPage"
+                  ContentTemplate="{DataTemplate pages:InventoryPage}" />
+    <ShellContent Route="AgentDashboardPage"
+                  ContentTemplate="{DataTemplate pages:AgentDashboardPage}" />
+</Shell>

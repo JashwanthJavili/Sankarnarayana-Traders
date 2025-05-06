@@ -1,0 +1,32 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35931.197
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SankarnarayanaTraders.Mobile", "SankarnarayanaTraders.Mobile\SankarnarayanaTraders.Mobile.csproj", "{0C176796-695C-40B5-8C23-CA9DEA8256E9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SankarnarayanaTraders.Api", "SankarnarayanaTraders.Api\SankarnarayanaTraders.Api.csproj", "{B0DDE087-D72B-44CD-9B4A-D535A946B86E}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0C176796-695C-40B5-8C23-CA9DEA8256E9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0C176796-695C-40B5-8C23-CA9DEA8256E9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0C176796-695C-40B5-8C23-CA9DEA8256E9}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{0C176796-695C-40B5-8C23-CA9DEA8256E9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0C176796-695C-40B5-8C23-CA9DEA8256E9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0C176796-695C-40B5-8C23-CA9DEA8256E9}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{B0DDE087-D72B-44CD-9B4A-D535A946B86E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B0DDE087-D72B-44CD-9B4A-D535A946B86E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B0DDE087-D72B-44CD-9B4A-D535A946B86E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B0DDE087-D72B-44CD-9B4A-D535A946B86E}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {5B8F02CE-D75A-41CF-A15F-7265F5E381CD}
+	EndGlobalSection
+EndGlobal
