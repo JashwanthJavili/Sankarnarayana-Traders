@@ -28,6 +28,34 @@ namespace SankarnarayanaTraders.Mobile.Services
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         }
 
+        public async Task<(bool Success, CategoryDto? Category, string? Error)> CreateCategoryAsync(string name)
+        {
+            try
+            {
+                var request = new { Name = name };
+                var content = new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json");
+                var response = await _httpClient.PostAsync("inventory/categories", content);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var json = await response.Content.ReadAsStringAsync();
+                    var category = JsonSerializer.Deserialize<CategoryDto>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                    return (true, category, null);
+                }
+
+                var error = await response.Content.ReadAsStringAsync();
+                if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                {
+                    return (false, null, "Unauthorized: Please log in again.");
+                }
+                return (false, null, error);
+            }
+            catch (Exception ex)
+            {
+                return (false, null, $"Failed to connect to the server: {ex.Message}");
+            }
+        }
+
         public async Task<(bool Success, List<CategoryDto> Categories, string? Error)> GetCategoriesAsync()
         {
             try

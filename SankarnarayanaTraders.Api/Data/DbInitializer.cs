@@ -12,6 +12,9 @@ namespace SankarnarayanaTraders.Api.Data
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
             var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
+            // Ensure the database is created
+            context.Database.EnsureCreated();
+
             // Create roles
             string[] roleNames = { "ShopOwner", "Agent" };
             foreach (var roleName in roleNames)
@@ -79,7 +82,9 @@ namespace SankarnarayanaTraders.Api.Data
                 context.Categories.AddRange(
                     new Category { Name = "Grains & Pulses" },
                     new Category { Name = "Spices & Masalas" },
-                    new Category { Name = "Oils" }
+                    new Category { Name = "Oils" },
+                    new Category { Name = "Dry Fruits & Nuts" },
+                    new Category { Name = "Miscellaneous Grocery" }
                 );
                 await context.SaveChangesAsync();
             }
@@ -90,6 +95,8 @@ namespace SankarnarayanaTraders.Api.Data
                 var grains = context.Categories.First(c => c.Name == "Grains & Pulses");
                 var spices = context.Categories.First(c => c.Name == "Spices & Masalas");
                 var oils = context.Categories.First(c => c.Name == "Oils");
+                var dryFruits = context.Categories.First(c => c.Name == "Dry Fruits & Nuts");
+                var misc = context.Categories.First(c => c.Name == "Miscellaneous Grocery");
 
                 context.Items.AddRange(
                     // Grains & Pulses
@@ -103,7 +110,15 @@ namespace SankarnarayanaTraders.Api.Data
                     // Oils
                     new Item { CategoryId = oils.Id, ItemName = "Sunflower Oil", Price = 180.00m, QuantityInStock = 50 },
                     new Item { CategoryId = oils.Id, ItemName = "Groundnut Oil", Price = 200.00m, QuantityInStock = 40 },
-                    new Item { CategoryId = oils.Id, ItemName = "Coconut Oil", Price = 220.00m, QuantityInStock = 30 }
+                    new Item { CategoryId = oils.Id, ItemName = "Coconut Oil", Price = 220.00m, QuantityInStock = 30 },
+                    // Dry Fruits & Nuts
+                    new Item { CategoryId = dryFruits.Id, ItemName = "Cashews", Price = 600.00m, QuantityInStock = 20 },
+                    new Item { CategoryId = dryFruits.Id, ItemName = "Almonds", Price = 700.00m, QuantityInStock = 15 },
+                    new Item { CategoryId = dryFruits.Id, ItemName = "Raisins", Price = 300.00m, QuantityInStock = 50 },
+                    // Miscellaneous Grocery
+                    new Item { CategoryId = misc.Id, ItemName = "Salt", Price = 20.00m, QuantityInStock = 1000 },
+                    new Item { CategoryId = misc.Id, ItemName = "Tamarind", Price = 150.00m, QuantityInStock = 80 },
+                    new Item { CategoryId = misc.Id, ItemName = "Poha", Price = 40.00m, QuantityInStock = 200 }
                 );
                 await context.SaveChangesAsync();
             }

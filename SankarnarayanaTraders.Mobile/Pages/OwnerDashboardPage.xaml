@@ -13,7 +13,8 @@
                        FontSize="24"
                        FontAttributes="Bold"
                        TextColor="#1E3A8A"
-                       VerticalOptions="Center" />
+                       VerticalOptions="Center"
+                       HorizontalOptions="Center" />
                 <Button Grid.Column="1"
                         Text="Logout"
                         Command="{Binding LogoutCommand}"
@@ -21,19 +22,36 @@
                         TextColor="White"
                         CornerRadius="8"
                         Padding="10,5"
-                        FontSize="14" />
+                        FontSize="14"
+                        Clicked="OnButtonClicked" />
             </Grid>
 
-            <!-- Navigation to Inventory -->
-            <Button Text="Manage Inventory"
-                    Command="{Binding NavigateToInventoryCommand}"
-                    BackgroundColor="#1E3A8A"
-                    TextColor="White"
-                    FontAttributes="Bold"
-                    CornerRadius="8"
-                    Padding="10"
-                    WidthRequest="200"
-                    HorizontalOptions="Center" />
+            <!-- Navigation Buttons -->
+            <Grid RowDefinitions="Auto,Auto"
+                  RowSpacing="15">
+                <Button Grid.Row="0"
+                        Text="Manage Inventory"
+                        Command="{Binding NavigateToInventoryCommand}"
+                        BackgroundColor="#1E3A8A"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        CornerRadius="8"
+                        Padding="10"
+                        WidthRequest="200"
+                        HorizontalOptions="Center"
+                        Clicked="OnButtonClicked" />
+                <Button Grid.Row="1"
+                        Text="Manage Agents"
+                        Command="{Binding NavigateToManageAgentsCommand}"
+                        BackgroundColor="#1E3A8A"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        CornerRadius="8"
+                        Padding="10"
+                        WidthRequest="200"
+                        HorizontalOptions="Center"
+                        Clicked="OnButtonClicked" />
+            </Grid>
 
             <!-- Summary Section -->
             <Border StrokeThickness="0"
@@ -61,160 +79,6 @@
                                TextColor="#666666" />
                     </VerticalStackLayout>
                 </Grid>
-            </Border>
-
-            <!-- Add New Agent Section -->
-            <Border StrokeThickness="0"
-                    BackgroundColor="White"
-                    Padding="15"
-                    StrokeShape="RoundRectangle 10"
-                    Margin="0,0,0,10">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="Add New Agent"
-                           FontSize="18"
-                           FontAttributes="Bold"
-                           TextColor="#1E3A8A" />
-                    <Entry Placeholder="Username (Email/Phone/Custom)"
-                           Text="{Binding AgentUserName}"
-                           PlaceholderColor="#666666"
-                           TextColor="#333333"
-                           BackgroundColor="#F5F5F5"
-                           Margin="0,0,0,5" />
-                    <Entry Placeholder="Full Name"
-                           Text="{Binding AgentName}"
-                           PlaceholderColor="#666666"
-                           TextColor="#333333"
-                           BackgroundColor="#F5F5F5"
-                           Margin="0,0,0,5" />
-                    <Entry Placeholder="Phone Number"
-                           Text="{Binding AgentPhone}"
-                           Keyboard="Telephone"
-                           PlaceholderColor="#666666"
-                           TextColor="#333333"
-                           BackgroundColor="#F5F5F5"
-                           Margin="0,0,0,5" />
-                    <Entry Placeholder="Email (Optional)"
-                           Text="{Binding AgentEmail}"
-                           Keyboard="Email"
-                           PlaceholderColor="#666666"
-                           TextColor="#333333"
-                           BackgroundColor="#F5F5F5"
-                           Margin="0,0,0,5" />
-                    <Entry Placeholder="Initial Password"
-                           Text="{Binding AgentInitialPassword}"
-                           IsPassword="True"
-                           PlaceholderColor="#666666"
-                           TextColor="#333333"
-                           BackgroundColor="#F5F5F5"
-                           Margin="0,0,0,10" />
-                    <Button Text="Add Agent"
-                            Command="{Binding AddAgentCommand}"
-                            BackgroundColor="#1E3A8A"
-                            TextColor="White"
-                            FontAttributes="Bold"
-                            CornerRadius="8"
-                            Padding="10"
-                            WidthRequest="200"
-                            HorizontalOptions="Center"
-                            Margin="0,0,0,5" />
-                    <Label Text="{Binding AddAgentErrorMessage}"
-                           TextColor="#EF4444"
-                           FontSize="14"
-                           IsVisible="{Binding IsAddAgentErrorVisible}"
-                           HorizontalOptions="Center" />
-                </VerticalStackLayout>
-            </Border>
-
-            <!-- Agent List Section -->
-            <Label Text="Agent List"
-                   FontSize="18"
-                   FontAttributes="Bold"
-                   TextColor="#1E3A8A"
-                   Margin="0,0,0,10" />
-            <CollectionView ItemsSource="{Binding Agents}">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <Border StrokeThickness="0"
-                                BackgroundColor="White"
-                                Padding="15"
-                                StrokeShape="RoundRectangle 10"
-                                Margin="0,0,0,10">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <VerticalStackLayout Grid.Column="0" Spacing="5">
-                                    <Label Text="{Binding Name}"
-                                           FontAttributes="Bold"
-                                           FontSize="16"
-                                           TextColor="#333333" />
-                                    <Label Text="{Binding UserName}"
-                                           FontSize="14"
-                                           TextColor="#666666" />
-                                    <Label Text="{Binding Phone}"
-                                           FontSize="14"
-                                           TextColor="#666666" />
-                                    <Label Text="{Binding Email}"
-                                           FontSize="14"
-                                           TextColor="#666666"
-                                           IsVisible="{Binding Email, Converter={StaticResource IsNotNullConverter}}" />
-                                </VerticalStackLayout>
-                                <Button Grid.Column="1"
-                                        Text="Reset Password"
-                                        Command="{Binding BindingContext.ResetAgentPasswordCommand, Source={RelativeSource AncestorType={x:Type ContentPage}}}"
-                                        CommandParameter="{Binding Id}"
-                                        BackgroundColor="#1E3A8A"
-                                        TextColor="White"
-                                        CornerRadius="8"
-                                        Padding="10,5"
-                                        FontSize="14"
-                                        VerticalOptions="Center" />
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-
-            <!-- Reset Password Form -->
-            <Border StrokeThickness="0"
-                    BackgroundColor="White"
-                    Padding="15"
-                    StrokeShape="RoundRectangle 10"
-                    IsVisible="{Binding IsResetPasswordVisible}">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="Reset Agent Password"
-                           FontSize="18"
-                           FontAttributes="Bold"
-                           TextColor="#1E3A8A" />
-                    <Entry Placeholder="New Password"
-                           Text="{Binding NewPassword}"
-                           IsPassword="True"
-                           PlaceholderColor="#666666"
-                           TextColor="#333333"
-                           BackgroundColor="#F5F5F5"
-                           Margin="0,0,0,10" />
-                    <Grid ColumnDefinitions="*,*"
-                          ColumnSpacing="10">
-                        <Button Grid.Column="0"
-                                Text="Submit"
-                                Command="{Binding SubmitResetPasswordCommand}"
-                                BackgroundColor="#1E3A8A"
-                                TextColor="White"
-                                CornerRadius="8"
-                                Padding="10"
-                                FontAttributes="Bold" />
-                        <Button Grid.Column="1"
-                                Text="Cancel"
-                                Command="{Binding CancelResetPasswordCommand}"
-                                BackgroundColor="#E5E7EB"
-                                TextColor="#333333"
-                                CornerRadius="8"
-                                Padding="10"
-                                FontAttributes="Bold" />
-                    </Grid>
-                    <Label Text="{Binding ResetPasswordErrorMessage}"
-                           TextColor="#EF4444"
-                           FontSize="14"
-                           HorizontalOptions="Center"
-                           IsVisible="{Binding IsResetPasswordErrorVisible}" />
-                </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>
     </ScrollView>

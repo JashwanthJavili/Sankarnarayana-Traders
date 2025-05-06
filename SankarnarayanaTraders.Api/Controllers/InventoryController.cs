@@ -31,6 +31,43 @@ namespace SankarnarayanaTraders.Api.Controllers
             return Ok(categories);
         }
 
+        [HttpPost("categories")]
+        public async Task<IActionResult> CreateCategory([FromBody] CreateCategoryDto dto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            if (string.IsNullOrWhiteSpace(dto.Name))
+            {
+                return BadRequest("Category name is required.");
+            }
+
+            var categoryExists = await _context.Categories
+                .AnyAsync(c => c.Name.ToLower() == dto.Name.ToLower());
+            if (categoryExists)
+            {
+                return BadRequest("A category with this name already exists.");
+            }
+
+            var category = new Category
+            {
+                Name = dto.Name
+            };
+
+            _context.Categories.Add(category);
+            await _context.SaveChangesAsync();
+
+            var categoryDto = new CategoryDto
+            {
+                Id = category.Id,
+                Name = category.Name
+            };
+
+            return Ok(categoryDto);
+        }
+
         [HttpGet("items")]
         public async Task<IActionResult> GetItems([FromQuery] int? categoryId)
         {
@@ -148,5 +185,10 @@ namespace SankarnarayanaTraders.Api.Controllers
 
             return Ok(new { message = "Item deleted successfully." });
         }
+    }
+
+    public class CreateCategoryDto
+    {
+        public string Name { get; set; } = string.Empty;
     }
 }

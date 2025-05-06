@@ -7,21 +7,33 @@
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="20">
             <!-- Header -->
-            <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0"
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Button Grid.Column="0"
+                        Text="⬅ Back"
+                        Command="{Binding GoBackCommand}"
+                        BackgroundColor="Transparent"
+                        TextColor="#1E3A8A"
+                        FontAttributes="Bold"
+                        FontSize="16"
+                        Padding="5"
+                        VerticalOptions="Center"
+                        Clicked="OnButtonClicked" />
+                <Label Grid.Column="1"
                        Text="Inventory Management"
                        FontSize="24"
                        FontAttributes="Bold"
                        TextColor="#1E3A8A"
-                       VerticalOptions="Center" />
-                <Button Grid.Column="1"
+                       VerticalOptions="Center"
+                       HorizontalOptions="Center" />
+                <Button Grid.Column="2"
                         Text="Logout"
                         Command="{Binding LogoutCommand}"
                         BackgroundColor="#EF4444"
                         TextColor="White"
                         CornerRadius="8"
                         Padding="10,5"
-                        FontSize="14" />
+                        FontSize="14"
+                        Clicked="OnButtonClicked" />
             </Grid>
 
             <!-- Summary Section -->
@@ -50,6 +62,41 @@
                                TextColor="#1E3A8A" />
                     </VerticalStackLayout>
                 </Grid>
+            </Border>
+
+            <!-- Add New Category Section -->
+            <Border StrokeThickness="0"
+                    BackgroundColor="White"
+                    Padding="15"
+                    StrokeShape="RoundRectangle 10"
+                    Margin="0,0,0,10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Add New Category"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="#1E3A8A" />
+                    <Entry Placeholder="Category Name"
+                           Text="{Binding NewCategoryName}"
+                           PlaceholderColor="#666666"
+                           TextColor="#333333"
+                           BackgroundColor="#F5F5F5"
+                           Margin="0,0,0,10" />
+                    <Button Text="Add Category"
+                            Command="{Binding AddCategoryCommand}"
+                            BackgroundColor="#1E3A8A"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            CornerRadius="8"
+                            Padding="10"
+                            WidthRequest="200"
+                            HorizontalOptions="Center"
+                            Clicked="OnButtonClicked" />
+                    <Label Text="{Binding AddCategoryErrorMessage}"
+                           TextColor="#EF4444"
+                           FontSize="14"
+                           IsVisible="{Binding IsAddCategoryErrorVisible}"
+                           HorizontalOptions="Center" />
+                </VerticalStackLayout>
             </Border>
 
             <!-- Add New Item Section -->
@@ -97,7 +144,7 @@
                             Padding="10"
                             WidthRequest="200"
                             HorizontalOptions="Center"
-                            Margin="0,0,0,5" />
+                            Clicked="OnButtonClicked" />
                     <Label Text="{Binding AddItemErrorMessage}"
                            TextColor="#EF4444"
                            FontSize="14"
@@ -164,7 +211,8 @@
                                         Padding="10,5"
                                         FontSize="14"
                                         VerticalOptions="Center"
-                                        Margin="0,0,5,0" />
+                                        Margin="0,0,5,0"
+                                        Clicked="OnButtonClicked" />
                                 <Button Grid.Column="2"
                                         Text="Delete"
                                         Command="{Binding BindingContext.DeleteItemCommand, Source={RelativeSource AncestorType={x:Type ContentPage}}}"
@@ -174,7 +222,8 @@
                                         CornerRadius="8"
                                         Padding="10,5"
                                         FontSize="14"
-                                        VerticalOptions="Center" />
+                                        VerticalOptions="Center"
+                                        Clicked="OnButtonClicked" />
                             </Grid>
                         </Border>
                     </DataTemplate>
@@ -218,7 +267,8 @@
                                 TextColor="White"
                                 CornerRadius="8"
                                 Padding="10"
-                                FontAttributes="Bold" />
+                                FontAttributes="Bold"
+                                Clicked="OnButtonClicked" />
                         <Button Grid.Column="1"
                                 Text="Cancel"
                                 Command="{Binding CancelEditCommand}"
@@ -226,7 +276,8 @@
                                 TextColor="#333333"
                                 CornerRadius="8"
                                 Padding="10"
-                                FontAttributes="Bold" />
+                                FontAttributes="Bold"
+                                Clicked="OnButtonClicked" />
                     </Grid>
                     <Label Text="{Binding EditItemErrorMessage}"
                            TextColor="#EF4444"

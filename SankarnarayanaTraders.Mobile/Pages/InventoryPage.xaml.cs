@@ -27,6 +27,16 @@ namespace SankarnarayanaTraders.Mobile.Pages
         {
             await _viewModel.FilterItemsAsync();
         }
+
+        private async void OnButtonClicked(object sender, EventArgs e)
+        {
+            var button = sender as Button;
+            if (button != null)
+            {
+                await button.ScaleTo(0.95, 100, Easing.CubicIn);
+                await button.ScaleTo(1.0, 100, Easing.CubicOut);
+            }
+        }
     }
 
     public partial class InventoryViewModel : ObservableObject
@@ -34,11 +44,14 @@ namespace SankarnarayanaTraders.Mobile.Pages
         private readonly InventoryService _service;
         private ObservableCollection<ItemDto> _items;
         private ObservableCollection<CategoryDto> _categories;
-        private CategoryDto? _selectedCategory; // Made nullable
-        private CategoryDto? _filterCategory;   // Made nullable
+        private CategoryDto? _selectedCategory;
+        private CategoryDto? _filterCategory;
         private string _itemName = string.Empty;
         private decimal _itemPrice;
         private int _itemQuantity;
+        private string _newCategoryName = string.Empty;
+        private string _addCategoryErrorMessage = string.Empty;
+        private bool _isAddCategoryErrorVisible;
         private string _addItemErrorMessage = string.Empty;
         private bool _isAddItemErrorVisible;
         private int _totalItems;
@@ -93,6 +106,24 @@ namespace SankarnarayanaTraders.Mobile.Pages
         {
             get => _itemQuantity;
             set => SetProperty(ref _itemQuantity, value);
+        }
+
+        public string NewCategoryName
+        {
+            get => _newCategoryName;
+            set => SetProperty(ref _newCategoryName, value);
+        }
+
+        public string AddCategoryErrorMessage
+        {
+            get => _addCategoryErrorMessage;
+            set => SetProperty(ref _addCategoryErrorMessage, value);
+        }
+
+        public bool IsAddCategoryErrorVisible
+        {
+            get => _isAddCategoryErrorVisible;
+            set => SetProperty(ref _isAddCategoryErrorVisible, value);
         }
 
         public string AddItemErrorMessage
@@ -167,26 +198,30 @@ namespace SankarnarayanaTraders.Mobile.Pages
             set => SetProperty(ref _isErrorVisible, value);
         }
 
+        public IAsyncRelayCommand AddCategoryCommand { get; }
         public IAsyncRelayCommand AddItemCommand { get; }
         public IAsyncRelayCommand FilterItemsCommand { get; }
-        public IRelayCommand<ItemDto?> EditItemCommand { get; } // Updated to accept nullable ItemDto
+        public IRelayCommand<ItemDto?> EditItemCommand { get; }
         public IAsyncRelayCommand UpdateItemCommand { get; }
         public IRelayCommand CancelEditCommand { get; }
         public IAsyncRelayCommand<int> DeleteItemCommand { get; }
         public IAsyncRelayCommand LogoutCommand { get; }
+        public IAsyncRelayCommand GoBackCommand { get; }
 
         public InventoryViewModel()
         {
             _service = new InventoryService();
             _items = new ObservableCollection<ItemDto>();
             _categories = new ObservableCollection<CategoryDto>();
+            AddCategoryCommand = new AsyncRelayCommand(AddCategoryAsync);
             AddItemCommand = new AsyncRelayCommand(AddItemAsync);
             FilterItemsCommand = new AsyncRelayCommand(FilterItemsAsync);
-            EditItemCommand = new RelayCommand<ItemDto?>(EditItem); // Updated to accept nullable ItemDto
+            EditItemCommand = new RelayCommand<ItemDto?>(EditItem);
             UpdateItemCommand = new AsyncRelayCommand(UpdateItemAsync);
             CancelEditCommand = new RelayCommand(CancelEdit);
             DeleteItemCommand = new AsyncRelayCommand<int>(DeleteItemAsync);
             LogoutCommand = new AsyncRelayCommand(LogoutAsync);
+            GoBackCommand = new AsyncRelayCommand(GoBackAsync);
         }
 
         public async Task InitializeAsync()
@@ -198,13 +233,13 @@ namespace SankarnarayanaTraders.Mobile.Pages
                 if (categorySuccess)
                 {
                     Categories.Clear();
-                    Categories.Add(new CategoryDto { Id = 0, Name = "All Categories" }); // For filtering
+                    Categories.Add(new CategoryDto { Id = 0, Name = "All Categories" });
                     foreach (var category in categories)
                     {
                         Categories.Add(category);
                     }
-                    SelectedCategory = Categories.FirstOrDefault(c => c.Id != 0); // May be null
-                    FilterCategory = Categories.First(); // Safe because Categories has at least one item
+                    SelectedCategory = Categories.FirstOrDefault(c => c.Id != 0);
+                    FilterCategory = Categories.First();
                 }
                 else
                 {
@@ -230,6 +265,48 @@ namespace SankarnarayanaTraders.Mobile.Pages
             {
                 ErrorMessage = $"An unexpected error occurred: {ex.Message}";
                 IsErrorVisible = true;
+            }
+        }
+
+        private async Task AddCategoryAsync()
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(NewCategoryName))
+                {
+                    AddCategoryErrorMessage = "Category name is required.";
+                    IsAddCategoryErrorVisible = true;
+                    return;
+                }
+
+                var (success, category, error) = await _service.CreateCategoryAsync(NewCategoryName);
+                if (success && category != null)
+                {
+                    Categories.Add(category);
+                    IsAddCategoryErrorVisible = false;
+                    NewCategoryName = string.Empty;
+                    await Shell.Current.DisplayAlert("Success", "Category added successfully.", "OK");
+                }
+                else
+                {
+                    AddCategoryErrorMessage = error ?? "Failed to add category.";
+                    IsAddCategoryErrorVisible = true;
+                    if (error?.Contains("Unauthorized") == true)
+                    {
+                        await Shell.Current.GoToAsync("//LoginPage");
+                    }
+                }
+            }
+            catch (InvalidOperationException ex) when (ex.Message.Contains("Authentication token is missing"))
+            {
+                AddCategoryErrorMessage = "Session expired. Please log in again.";
+                IsAddCategoryErrorVisible = true;
+                await Shell.Current.GoToAsync("//LoginPage");
+            }
+            catch (Exception ex)
+            {
+                AddCategoryErrorMessage = $"An unexpected error occurred: {ex.Message}";
+                IsAddCategoryErrorVisible = true;
             }
         }
 
@@ -261,7 +338,6 @@ namespace SankarnarayanaTraders.Mobile.Pages
                 var (success, item, error) = await _service.CreateItemAsync(SelectedCategory.Id, ItemName, ItemPrice, ItemQuantity);
                 if (success && item != null)
                 {
-                    // Check if the item should be displayed based on the current filter
                     if (FilterCategory == null || FilterCategory.Id == 0 || FilterCategory.Id == item.CategoryId)
                     {
                         Items.Add(item);
@@ -338,12 +414,12 @@ namespace SankarnarayanaTraders.Mobile.Pages
             }
         }
 
-        private void EditItem(ItemDto? item) // Made parameter nullable
+        private void EditItem(ItemDto? item)
         {
             if (item == null) return;
 
             _editItemId = item.Id;
-            EditItemName = item.ItemName ?? string.Empty; // Null check
+            EditItemName = item.ItemName ?? string.Empty;
             EditItemPrice = item.Price;
             EditItemQuantity = item.QuantityInStock;
             IsEditItemVisible = true;
@@ -455,6 +531,11 @@ namespace SankarnarayanaTraders.Mobile.Pages
         {
             Preferences.Remove("auth_token");
             await Shell.Current.GoToAsync("//LoginPage");
+        }
+
+        private async Task GoBackAsync()
+        {
+            await Shell.Current.GoToAsync("//OwnerDashboardPage");
         }
     }
 }

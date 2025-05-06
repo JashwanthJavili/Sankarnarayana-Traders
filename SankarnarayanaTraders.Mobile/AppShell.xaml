@@ -9,6 +9,8 @@
                   ContentTemplate="{DataTemplate pages:OwnerDashboardPage}" />
     <ShellContent Route="InventoryPage"
                   ContentTemplate="{DataTemplate pages:InventoryPage}" />
+    <ShellContent Route="ManageAgentsPage"
+                  ContentTemplate="{DataTemplate pages:ManageAgentsPage}" />
     <ShellContent Route="AgentDashboardPage"
                   ContentTemplate="{DataTemplate pages:AgentDashboardPage}" />
 </Shell>
